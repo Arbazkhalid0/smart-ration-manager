@@ -4,7 +4,8 @@ const pkr = n => 'PKR ' + Number(n || 0).toLocaleString();
 function showScreen(name) {
   document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
   document.getElementById('s-' + name).classList.add('active');
-  document.querySelectorAll('.tab').forEach(btn => {
+
+  document.querySelectorAll('[data-tab]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === name);
   });
 }
@@ -95,9 +96,12 @@ function closeReview() {
 
 function render() {
   const total = state.items.reduce((sum, i) => sum + i.qty * i.rate, 0);
+  const remainingBudget = state.budget - total;
   const lowItems = state.items.filter(i => (i.qty - i.used) <= i.qty * 0.25);
   const pct = state.budget > 0 ? Math.min(100, Math.round((total / state.budget) * 100)) : 0;
 
+  document.getElementById('heroRemaining').textContent = `${pkr(remainingBudget)} باقی`;
+  document.getElementById('heroCaption').textContent = `کل بجٹ ${pkr(state.budget)} میں سے ${pct}% استعمال ہو چکا ہے`;
   document.getElementById('mSpend').textContent = pkr(total);
   document.getElementById('mBudget').textContent = pkr(state.budget);
   document.getElementById('budgetBar').style.width = pct + '%';
@@ -105,12 +109,14 @@ function render() {
   document.getElementById('lowCount').textContent = lowItems.length;
   document.getElementById('budgetInput').value = state.budget;
 
-  const pins = state.items.filter(i => i.pinned).map(i => i.name).join('، ');
-  document.getElementById('pinnedList').textContent = pins || 'کوئی آئٹم پن نہیں ہے۔';
+  const pins = state.items.filter(i => i.pinned);
+  document.getElementById('pinnedList').innerHTML = pins.length
+    ? pins.map(p => `<span class="chip">${p.name} · ${p.qty} ${p.unit}</span>`).join('')
+    : '<span style="color:var(--muted)">کوئی آئٹم پن نہیں ہے۔</span>';
 
   document.getElementById('listBody').innerHTML = state.items.map(i => `
     <tr>
-      <td><button class="btn btn-sm ${i.pinned ? 'btn-brand' : ''}" onclick="togglePin(${i.id})">${i.pinned ? 'پن' : '—'}</button></td>
+      <td><button class="btn btn-sm ${i.pinned ? 'btn-teal' : ''}" onclick="togglePin(${i.id})">${i.pinned ? 'پن' : '—'}</button></td>
       <td>${i.name}</td>
       <td>${i.qty} ${i.unit}</td>
       <td>${pkr(i.rate)}</td>
@@ -127,7 +133,7 @@ function render() {
         <td>${i.name}</td>
         <td>${i.qty} ${i.unit}</td>
         <td>${i.used} ${i.unit}</td>
-        <td class="${rem <= i.qty * 0.25 ? 'warn-text' : ''}">${rem} ${i.unit}</td>
+        <td class="${rem <= i.qty * 0.25 ? 'danger-text' : ''}">${rem} ${i.unit}</td>
         <td>
           <button class="btn btn-sm" onclick="adjustUsed(${i.id}, 0.5)">+0.5 استعمال</button>
           <button class="btn btn-sm" onclick="adjustUsed(${i.id}, -0.5)">واپس</button>
