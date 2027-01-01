@@ -3,94 +3,121 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>راشن منیجر — v6</title>
+  <title>راشن ڈائری — v7</title>
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand-wrap">
-      <div class="brand-mark">RM</div>
-      <div class="brand-name">راشن منیجر</div>
+  <header class="hdr">
+    <div class="hdr-brand">
+      <span class="badge-mark">RD</span>
+      <div>
+        <div class="hdr-title">راشن ڈائری</div>
+        <div class="hdr-sub">گھر کا منظم حساب</div>
+      </div>
     </div>
-    <button class="review-cta" type="button" onclick="openReview()">ریویو</button>
+    <button type="button" class="hdr-btn" onclick="openReview()">خلاصہ</button>
   </header>
 
-  <div class="layout">
-    <aside class="sidebar">
-      <button class="nav-link active" data-page="home" onclick="go('home')">ہوم</button>
-      <button class="nav-link" data-page="lists" onclick="go('lists')">لسٹس</button>
-      <button class="nav-link" data-page="stock" onclick="go('stock')">اسٹاک</button>
-      <button class="nav-link" data-page="compare" onclick="go('compare')">موازنہ</button>
-      <button class="nav-link" data-page="settings" onclick="go('settings')">سیٹنگز</button>
+  <div class="shell">
+    <aside class="side">
+      <button type="button" class="side-btn active" data-view="home" onclick="go('home')">ڈیش بورڈ</button>
+      <button type="button" class="side-btn" data-view="lists" onclick="go('lists')">محفوظ لسٹس</button>
+      <button type="button" class="side-btn" data-view="editor" onclick="go('editor')">لسٹ ایڈیٹر</button>
+      <button type="button" class="side-btn" data-view="stock" onclick="go('stock')">اسٹاک نظام</button>
+      <button type="button" class="side-btn" data-view="compare" onclick="go('compare')">موازنہ و سیٹنگز</button>
     </aside>
 
-    <main class="main-area">
-      <!-- Home: Clean Action Hub + Low Stock Alert -->
-      <section class="page active" id="page-home">
-        <div class="hub-grid">
-          <button class="hub-card" type="button" onclick="go('lists')">
-            <span class="hub-ico">🛒</span>
-            <strong>لسٹس و ریٹ</strong>
-            <small id="hubListsMeta">0 محفوظ</small>
-          </button>
-          <button class="hub-card" type="button" onclick="go('stock')">
-            <span class="hub-ico">📦</span>
-            <strong>اسٹاک</strong>
-            <small id="hubStockMeta">0 آئٹمز</small>
-          </button>
-          <button class="hub-card" type="button" onclick="go('compare')">
-            <span class="hub-ico">🔎</span>
-            <strong>موازنہ</strong>
-            <small>دستی چیک</small>
-          </button>
-          <button class="hub-card" type="button" onclick="go('settings')">
-            <span class="hub-ico">⚙️</span>
-            <strong>بیک اپ / بجٹ</strong>
-            <small id="hubBudgetMeta">PKR 0</small>
-          </button>
+    <main class="main">
+      <!-- 1. Dashboard -->
+      <section class="view active" id="view-home">
+        <div class="dash-top">
+          <div>
+            <div class="dash-kicker">اس مہینے کا جائزہ</div>
+            <h1 id="dashRemain">PKR 0 باقی</h1>
+          </div>
+          <button type="button" class="btn-forest" onclick="go('editor')">+ نئی لسٹ بنائیں</button>
         </div>
 
-        <div class="box">
-          <div class="box-head">
-            <h2>کم اسٹاک (نئی لسٹ میں شامل کریں)</h2>
+        <div class="kpi-row">
+          <div class="kpi"><span>معلوم خرچ</span><strong id="kpiSpend">PKR 0</strong></div>
+          <div class="kpi"><span>ماہانہ بجٹ</span><strong id="kpiBudget">PKR 0</strong></div>
+          <div class="kpi"><span>لسٹ کارڈز</span><strong id="kpiLists">0</strong></div>
+          <div class="kpi alert"><span>کم اسٹاک</span><strong id="kpiLow">0</strong></div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <h2>کم اسٹاک آئٹمز</h2>
+            <button type="button" class="btn-soft" onclick="go('stock')">اسٹاک دیکھیں</button>
           </div>
-          <div id="homeLowStock" class="low-list"></div>
+          <div id="dashLowList" class="stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <h2>حالیہ لسٹ کارڈز</h2>
+            <button type="button" class="btn-soft" onclick="go('lists')">سب دیکھیں</button>
+          </div>
+          <div id="dashCards" class="cards-grid"></div>
         </div>
       </section>
 
-      <!-- Lists -->
-      <section class="page" id="page-lists">
-        <div class="box">
-          <div class="save-bar">
-            <select id="listMonth" class="inline-select">
+      <!-- 2. Saved List Cards -->
+      <section class="view" id="view-lists">
+        <div class="card">
+          <div class="card-top">
+            <h2>تمام لسٹ کارڈز</h2>
+            <button type="button" class="btn-forest" onclick="startFreshList()">+ نئی خالی لسٹ</button>
+          </div>
+          <div id="allListCards" class="cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- 3. List Editor (Create / Edit / Copy / Save) -->
+      <section class="view" id="view-editor">
+        <div class="card">
+          <div class="card-top">
+            <h2>لسٹ کی تفصیل</h2>
+            <div class="row-gap">
+              <button type="button" class="btn-soft" onclick="copyCurrentList()">مکمل لسٹ کاپی</button>
+              <button type="button" class="btn-amber" onclick="saveListCard()">کارڈ محفوظ کریں</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <input id="metaTitle" placeholder="لسٹ کا نام (مثلاً جنوری راشن)" />
+            <input id="metaShop" placeholder="دکان جہاں سے لیا (مثلاً المدینہ اسٹور)" />
+            <select id="metaMonth">
               <option value="2027-01">جنوری 2027</option>
               <option value="2027-02">فروری 2027</option>
               <option value="2026-12">دسمبر 2026</option>
               <option value="2026-11">نومبر 2026</option>
             </select>
-            <input id="listTitle" placeholder="لسٹ کا نام" />
-            <button class="btn-amber" type="button" onclick="saveCurrentList()">محفوظ کریں</button>
           </div>
 
-          <div class="inputs">
-            <input id="fName" placeholder="آئٹم کا نام" />
-            <input id="fQty" type="number" step="0.5" placeholder="مقدار" />
-            <input id="fRate" type="number" placeholder="ریٹ (اختیاری)" />
+          <div class="grid-3">
+            <input id="itemName" placeholder="آئٹم کا نام" />
+            <input id="itemQty" type="number" step="0.5" placeholder="مقدار" />
+            <input id="itemRate" type="number" placeholder="ریٹ (اختیاری)" />
           </div>
 
-          <div class="unit-chips" id="unitChips">
-            <button type="button" class="chip-btn active" data-u="kg" onclick="pickUnit('kg')">kg</button>
-            <button type="button" class="chip-btn" data-u="L" onclick="pickUnit('L')">L</button>
-            <button type="button" class="chip-btn" data-u="pcs" onclick="pickUnit('pcs')">pcs</button>
-            <button type="button" class="chip-btn" data-u="درجن" onclick="pickUnit('درجن')">درجن</button>
-            <button type="button" class="chip-btn" data-u="پیک" onclick="pickUnit('پیک')">پیک</button>
-            <button type="button" class="btn-solid" onclick="addItem()">+ شامل</button>
+          <div class="unit-row">
+            <button type="button" class="u-chip active" data-u="kg" onclick="setUnit('kg')">kg</button>
+            <button type="button" class="u-chip" data-u="L" onclick="setUnit('L')">L</button>
+            <button type="button" class="u-chip" data-u="pcs" onclick="setUnit('pcs')">pcs</button>
+            <button type="button" class="u-chip" data-u="درجن" onclick="setUnit('درجن')">درجن</button>
+            <button type="button" class="u-chip" data-u="پیک" onclick="setUnit('پیک')">پیک</button>
+            <button type="button" class="btn-forest" onclick="addItem()">+ شامل کریں</button>
           </div>
         </div>
 
-        <div class="box list-box">
-          <div class="list-scroll-frame">
-            <table class="ration-table">
+        <div class="card">
+          <div class="card-top">
+            <h2>آئٹمز (صرف لسٹ اسکرول ہوگی)</h2>
+            <span class="tag-note">ریٹ ان لائن بدلیں</span>
+          </div>
+          <div class="scroll-box">
+            <table class="tbl">
               <thead>
                 <tr>
                   <th>پن</th>
@@ -101,29 +128,28 @@
                   <th>حذف</th>
                 </tr>
               </thead>
-              <tbody id="listRows"></tbody>
+              <tbody id="editorRows"></tbody>
             </table>
           </div>
         </div>
-
-        <div class="box">
-          <h2>محفوظ شدہ لسٹیں</h2>
-          <div id="savedListsWrap" class="saved-grid"></div>
-        </div>
       </section>
 
-      <!-- Stock -->
-      <section class="page" id="page-stock">
-        <div class="box list-box">
-          <div class="list-scroll-frame">
-            <table class="ration-table">
+      <!-- 4. Stock System -->
+      <section class="view" id="view-stock">
+        <div class="card">
+          <div class="card-top">
+            <h2>اسٹاک اور استعمال کا حساب</h2>
+            <span class="tag-note">کم اسٹاک سرخ</span>
+          </div>
+          <div class="scroll-box">
+            <table class="tbl">
               <thead>
                 <tr>
                   <th>آئٹم</th>
                   <th>کل</th>
                   <th>استعمال</th>
                   <th>باقی</th>
-                  <th>ایکشن</th>
+                  <th>ایڈجسٹ</th>
                 </tr>
               </thead>
               <tbody id="stockRows"></tbody>
@@ -132,79 +158,68 @@
         </div>
       </section>
 
-      <!-- Manual Compare -->
-      <section class="page" id="page-compare">
-        <div class="box">
-          <h2>دستی قیمت چیک</h2>
-          <div class="inputs">
-            <select id="cmpItemSelect" class="inline-select" onchange="renderManualCompare()"></select>
-            <select id="cmpMonthA" class="inline-select" onchange="renderManualCompare()">
+      <!-- 5. Manual Compare & Settings -->
+      <section class="view" id="view-compare">
+        <div class="card">
+          <h2>دستی قیمت چیک (مہینہ وار)</h2>
+          <div class="grid-3">
+            <select id="cmpItem" onchange="renderCompare()"></select>
+            <select id="cmpM1" onchange="renderCompare()">
               <option value="2026-12">دسمبر 2026</option>
               <option value="2026-11">نومبر 2026</option>
               <option value="2027-01">جنوری 2027</option>
               <option value="2027-02">فروری 2027</option>
             </select>
-            <select id="cmpMonthB" class="inline-select" onchange="renderManualCompare()">
+            <select id="cmpM2" onchange="renderCompare()">
               <option value="2027-01">جنوری 2027</option>
               <option value="2027-02">فروری 2027</option>
               <option value="2026-12">دسمبر 2026</option>
               <option value="2026-11">نومبر 2026</option>
             </select>
           </div>
-          <div class="inputs">
-            <input id="cmpNewRate" type="number" placeholder="نئی قیمت (PKR)" />
-            <button class="btn-solid" type="button" onclick="saveManualRate()">ریکارڈ کریں</button>
+          <div class="grid-2">
+            <input id="cmpRateInput" type="number" placeholder="منتخب مہینے کی قیمت (PKR)" />
+            <button type="button" class="btn-forest" onclick="saveManualPrice()">قیمت محفوظ کریں</button>
           </div>
-          <div id="manualCompareResult" class="compare-card"></div>
+          <div id="cmpResult" class="note-box"></div>
         </div>
 
-        <div class="box">
-          <h2>مہینہ وار خلاصہ</h2>
-          <div class="list-scroll-frame" style="max-height:240px;">
-            <table class="ration-table">
-              <thead>
-                <tr><th>مہینہ</th><th>لسٹیں</th><th>معلوم ٹوٹل</th></tr>
-              </thead>
-              <tbody id="monthSummaryRows"></tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- Settings -->
-      <section class="page" id="page-settings">
-        <div class="box">
+        <div class="card">
           <h2>بجٹ اور بیک اپ</h2>
-          <div class="inputs">
-            <input id="fBudget" type="number" placeholder="ماہانہ بجٹ (PKR)" />
-            <button class="btn-solid" type="button" onclick="saveBudget()">محفوظ</button>
+          <div class="grid-2">
+            <input id="budgetInput" type="number" placeholder="ماہانہ بجٹ (PKR)" />
+            <button type="button" class="btn-forest" onclick="saveBudget()">بجٹ اپ ڈیٹ</button>
           </div>
-          <div class="actions-row">
-            <button class="btn-solid" type="button" onclick="exportJson()">JSON بیک اپ</button>
-            <button class="btn-ghost" type="button" onclick="resetData()">ڈیفالٹ بحال</button>
+          <div class="row-gap" style="margin-top:10px;">
+            <button type="button" class="btn-soft" onclick="exportBackup()">JSON بیک اپ</button>
+            <button type="button" class="btn-soft" onclick="restoreSeed()">ڈیفالٹ بحال</button>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <nav class="dock">
-    <button class="dock-btn active" data-page="home" onclick="go('home')"><span>🏠</span><small>ہوم</small></button>
-    <button class="dock-btn" data-page="stock" onclick="go('stock')"><span>📦</span><small>اسٹاک</small></button>
-    <button class="dock-center" type="button" onclick="go('lists')"><span class="plus-sign">+</span><small>لسٹ</small></button>
-    <button class="dock-btn" data-page="compare" onclick="go('compare')"><span>🔎</span><small>موازنہ</small></button>
-    <button class="dock-btn" data-page="settings" onclick="go('settings')"><span>⚙️</span><small>سیٹنگز</small></button>
+  <!-- Mobile Bottom Bar with Prominent Center Button -->
+  <nav class="mob-nav">
+    <button type="button" class="mob-btn active" data-view="home" onclick="go('home')">ہوم</button>
+    <button type="button" class="mob-btn" data-view="lists" onclick="go('lists')">لسٹس</button>
+    <button type="button" class="mob-center" onclick="go('editor')" aria-label="نئی لسٹ">
+      <span>+</span>
+      <small>نئی لسٹ</small>
+    </button>
+    <button type="button" class="mob-btn" data-view="stock" onclick="go('stock')">اسٹاک</button>
+    <button type="button" class="mob-btn" data-view="compare" onclick="go('compare')">موازنہ</button>
   </nav>
 
-  <!-- In-app Toast (No Android Popups) -->
+  <!-- In-app Toast -->
   <div class="toast" id="toast"></div>
 
-  <!-- Review Modal -->
-  <div class="modal-bg" id="reviewModal" onclick="if(event.target===this)closeReview()">
-    <div class="modal-card">
-      <div class="box-head">
-        <h2>ریویو</h2>
-        <button class="btn-ghost btn-sm" type="button" onclick="closeReview()">بند</button>
+  <!-- Review Sheet -->
+  <div class="sheet-bg" id="reviewSheet" onclick="if(event.target===this)closeReview()">
+    <div class="sheet">
+      <div class="card-top">
+        <h2>مختصر خلاصہ</h2>
+        <button type="button" class="btn-soft" onclick="closeReview()">بند</button>
       </div>
       <div id="reviewBody"></div>
     </div>
