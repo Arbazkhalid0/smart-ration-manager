@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'smart_ration_gh_v1';
+const STORAGE_KEY = 'smart_ration_gh_v2';
 
 const DEFAULT_DATA = {
   budget: 25000,
